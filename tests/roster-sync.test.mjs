@@ -68,14 +68,14 @@ test('multiplayer sync works with the roster script in a separate scope', () => 
   assert.equal(heroes.children[0].title,'Haze');
   assert.equal(heroes.children[0].children.length,1);
   assert.equal(heroes.children[0].children[0].children.at(-1).textContent,'▲\n▲');
-  let rank=element('#match-players').children[2].children[1].children[0].children[0].children[1];
+  let rank=element('#match-players').children[2].children[1].children[0].children[0].children.at(-1);
   assert.equal(rank.value,'mid');
   assert.equal(element('#match-counts').children[0].children[1].textContent,1);
   assert.equal(element('#match-counts').children[2].children[1].textContent,1);
   assert.equal(rank.disabled,false);
   vm.runInContext("updatePlayer=(id,patch)=>{current.players[id]={...current.players[id],...patch};renderMatch();}",context);
   rank.value='high'; rank.onchange();
-  rank=element('#match-players').children[2].children[1].children[0].children[0].children[1];
+  rank=element('#match-players').children[2].children[1].children[0].children[0].children.at(-1);
   assert.equal(rank.value,'high');
   assert.equal(element('#match-counts').children[1].children[1].textContent,1);
   assert.equal(element('#match-counts').children[2].children[1].textContent,0);
@@ -84,7 +84,7 @@ test('multiplayer sync works with the roster script in a separate scope', () => 
   vm.runInContext("uid='guest'; renderMatch()",context);
   assert.equal(element('#match-create').disabled,true);
   assert.equal(element('#lobby-name').disabled,true);
-  rank=element('#match-players').children[2].children[1].children[0].children[0].children[1];
+  rank=element('#match-players').children[2].children[1].children[0].children[0].children.at(-1);
   assert.equal(rank.textContent,'High');
   assert.equal(element('#match-leave').hidden,false);
   assert.equal(element('#match-leave').disabled,false);

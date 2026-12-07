@@ -1,4 +1,4 @@
-.match-lobby{margin-top:32px;padding-block:24px 32px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.match-lobby{margin-top:32px;padding-block:24px 32px;border-bottom:1px solid var(--line)}
 .match-lobby-heading{margin-bottom:24px;padding:clamp(20px,2.5vw,36px);background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:8px}
 .match-lobby-heading h2{margin:0;font-family:var(--heading);font-size:clamp(32px,3vw,44px);font-weight:400;letter-spacing:1px;color:var(--text)}
 .match-lobby-heading p{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
@@ -136,3 +136,11 @@
 .lobby-team-unassigned .lobby-team-title{color:var(--muted)}
 .lobby-team-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
 @media(max-width:760px){#match-players{grid-template-columns:1fr}}
+
+#match-players .match-player-header{flex-wrap:wrap;align-items:center;gap:8px}
+#match-players .match-player-header h3{flex:1 1 100px;margin-right:auto}
+#match-players .match-player-rank{margin-left:0}
+#match-players .boot-player{flex:none;min-height:44px;padding:7px 12px;border:1px solid #d63c4c;border-radius:5px;font-size:11px}
+
+#match-players .match-player-header .boot-player,#match-players .match-player-header .match-player-rank{height:32px;min-height:32px;box-sizing:border-box}
+@media(max-width:600px){#match-players .match-player-header .boot-player,#match-players .match-player-header .match-player-rank{height:44px;min-height:44px}}

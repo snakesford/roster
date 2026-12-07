@@ -177,6 +177,14 @@ function renderMatch() {
     } else {
       rank.textContent = ranks.find(([value]) => value === tier)[1];
     }
+    if (current.owner === uid && id !== uid) {
+      const boot = document.createElement('button'); boot.type = 'button';
+      boot.className = 'boot-player'; boot.textContent = 'Boot';
+      boot.setAttribute('aria-label', `Boot ${player.name} from lobby`);
+      boot.disabled = !connected || busy;
+      boot.onclick = () => updateMatch(value => bootPlayer(value, uid, id));
+      header.append(boot);
+    }
     header.append(rank); card.append(header);
     const editable = connected && !busy && (id === uid || current.owner === uid);
     const fields = document.createElement('div'); fields.className = 'player-stat-fields';
@@ -241,14 +249,7 @@ function renderMatch() {
       teamChoices.append(button);
     }
     card.append(teamChoices);
-    if (current.owner === uid && id !== uid) {
-      const boot = document.createElement('button'); boot.type = 'button';
-      boot.className = 'boot-player'; boot.textContent = 'Boot';
-      boot.setAttribute('aria-label', `Boot ${player.name} from lobby`);
-      boot.disabled = !connected || busy;
-      boot.onclick = () => updateMatch(value => bootPlayer(value, uid, id));
-      card.append(boot);
-    }
+
     (teamLists[player.team] || teamLists.unassigned).append(card);
   }
 }
