@@ -67,6 +67,17 @@ function editHeroes(person,onSave=null){
   previewSelectionHero(heroCatalog.find(hero=>hero.name===selectedHeroes[0])||heroCatalog.find(hero=>hero.name==='Billy')||heroCatalog[0]);
   updateHeroSelection();heroesDialog.showModal();
 }
+document.querySelector('#heroes-random').onclick=()=>{
+  const pool=[...heroCatalog];
+  const picks=[];
+  while(picks.length<3 && pool.length){
+    picks.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+  }
+  selectedHeroes=picks.map(hero=>hero.name);
+  heroPriorities=Object.fromEntries(selectedHeroes.map(name=>[name,0]));
+  if(picks.length)previewSelectionHero(picks[0]);
+  updateHeroSelection();
+};
 document.querySelector('#heroes-close').onclick=()=>heroesDialog.close();
 document.querySelector('#heroes-cancel').onclick=()=>heroesDialog.close();
 document.querySelector('#heroes-form').onsubmit=event=>{

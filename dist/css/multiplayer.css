@@ -149,3 +149,7 @@
 
 #match-players .favorite-heroes{grid-template-columns:repeat(3,minmax(0,72px));gap:6px}
 #match-players .stats-hero-priority{font-size:12px}
+
+#heroes-dialog .dialog-actions{flex-wrap:wrap;gap:12px}
+
+#heroes-dialog #heroes-random{padding:7px 10px;font-size:10px;letter-spacing:.5px;min-height:32px;align-self:center}
