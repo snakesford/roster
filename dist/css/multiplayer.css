@@ -144,3 +144,5 @@
 
 #match-players .match-player-header .boot-player,#match-players .match-player-header .match-player-rank{height:32px;min-height:32px;box-sizing:border-box}
 @media(max-width:600px){#match-players .match-player-header .boot-player,#match-players .match-player-header .match-player-rank{height:44px;min-height:44px}}
+
+.brand .deadlock-logo{display:block;width:32px;height:32px;flex:none;object-fit:contain;transform:none;border-radius:50%}
