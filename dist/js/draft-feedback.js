@@ -98,19 +98,57 @@ function draftFeedback(players, team) {
 function quickDraftFeedback(players, team) {
   const topPick=player=>Object.values(player.roster || {}).sort((a,b)=>(b.priority || 0)-(a.priority || 0))[0]?.hero;
   const picks=players.filter(player=>player.team===team).map(topPick).filter(Boolean);
-  if(!picks.length)return [{label:'No picks yet',suggestion:'Select ritualists to get suggestions.',warning:false}];
   if(picks.some(name=>!ritualistKits[name]))return [{label:'Some picks are unreviewed',suggestion:'Role feedback is unavailable for this lineup.',warning:false}];
   const taken=new Set(players.filter(player=>['sapphire','amber'].includes(player.team)).map(topPick).filter(Boolean));
   const notes=[];
+  const pickRitualists=['Bebop','Holliday','Mo & Krill','Paradox','Wraith','Warden','Silver','Sinclair','Paige','Vyper','Venator'];
+  const coversRole=(name,role)=>role==='pick'?pickRitualists.includes(name):role==='damage'?!!(ritualistKits[name].damage || ritualistKits[name].area):!!ritualistKits[name][role];
   for(const [role,label,preferred] of [
-    ['support','No support',['Ivy','Paige','Kelvin','Rem','Dynamo','McGinnis','Viscous','Nurse Harrow','Solomon']],
-    ['frontline','No frontline',['Abrams','Mo & Krill','Victor','Billy','Rat King','Kelvin','Dynamo','Warden','Baba']],
-    ['engage','No initiator',['Dynamo','Lash','Mo & Krill','Abrams','Holliday','Wraith','Paradox']]
+    ['pick','Pick / catch',pickRitualists],
+    ['frontline','Frontline / tanks',['Abrams','Mo & Krill','Victor','Billy','Rat King','Kelvin','Dynamo','Warden','Baba']],
+    ['damage','Damage',['Haze','Seven','Wraith','Infernus','Lady Geist','Vindicta']],
+    ['support','Support',['Ivy','Paige','Kelvin','Rem','Dynamo','McGinnis','Viscous','Nurse Harrow','Solomon']]
   ]){
-    if(picks.some(name=>ritualistKits[name][role]))continue;
-    const candidates=[...new Set([...preferred,...Object.keys(ritualistKits).filter(name=>ritualistKits[name][role])])];
+    const covering=[...new Set(picks.filter(name=>coversRole(name,role)))];
+    if(covering.length){
+      notes.push({label,suggestion:covering.join(', '),warning:false,covered:true});
+      continue;
+    }
+    const candidates=[...new Set([...preferred,...Object.keys(ritualistKits).filter(name=>coversRole(name,role))])];
     const suggestion=candidates.find(name=>!taken.has(name));
-    notes.push({label,suggestion:suggestion?`Try ${suggestion}.`:'All suggested ritualists are already picked. Coordinate a swap.',warning:true});
+    notes.push({label,suggestion:suggestion?`Try ${suggestion}.`:'All suggested ritualists are already picked. Coordinate a swap.',warning:true,covered:false});
   }
-  return notes.length?notes:[{label:'Core roles covered',suggestion:'Support, frontline, and initiation are present.',warning:false}];
+  return notes;
+}
+
+// Conservative draft heuristics, not match-duration win-rate predictions.
+// Reference: https://deadlockrecommender.com/Entities (reviewed 2026-12-07).
+// Early Pressure and On-Hit Scaling/Hard Carry tags anchor the two leanings;
+// other kits remain flexible because their builds can change their timing.
+const ritualistTiming = {
+  early: ['Abrams','Billy','Holliday','Infernus'],
+  late: ['Haze','Seven','Wraith','Victor','Lady Geist']
+};
+function teamTimingFeedback(players, team) {
+  const own=players.filter(player=>player.team===team);
+  const picks=[];let tied=false;
+  for(const player of own){
+    const entries=Object.values(player.roster || {}).sort((a,b)=>(b.priority || 0)-(a.priority || 0));
+    if(!entries[0]?.hero)continue;
+    picks.push(entries[0].hero);
+    if(entries.length>1 && (entries[0].priority || 0)===(entries[1].priority || 0))tied=true;
+  }
+  if(!picks.length)return {label:'Waiting for picks',kind:'neutral',detail:'Select ritualists to see your team’s timing.',plan:'',provisional:false};
+  if(picks.some(name=>!ritualistKits[name]))return {label:'Timing unavailable',kind:'neutral',detail:'Some selected ritualists have not been reviewed.',plan:'',provisional:true};
+  const unique=[...new Set(picks)];
+  const early=unique.filter(name=>ritualistTiming.early.includes(name));
+  const late=unique.filter(name=>ritualistTiming.late.includes(name));
+  const kind=early.length>late.length?'early':late.length>early.length?'late':early.length?'mixed':'flexible';
+  const labels={early:'Early-pressure lean',late:'Late-scaling lean',mixed:'Mixed timing',flexible:'Build-dependent timing'};
+  const plans={early:'Look for early fights and turn leads into objectives.',late:'Protect your farming time and group when core items are ready.',mixed:'Use the early pressure to create space for your scaling picks.',flexible:'Coordinate item spikes; the selected builds will decide when to push.'};
+  const reasons=[];
+  if(early.length)reasons.push(`Early pressure: ${early.join(', ')}.`);
+  if(late.length)reasons.push(`Scaling: ${late.join(', ')}.`);
+  if(!reasons.length)reasons.push('These picks do not give a clear early or late lean.');
+  return {label:labels[kind],kind,detail:reasons.join(' '),plan:plans[kind],provisional:own.length<6 || picks.length<own.length || tied};
 }

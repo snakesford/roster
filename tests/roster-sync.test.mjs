@@ -183,8 +183,34 @@ test('quick feedback flags role gaps and suggests an unpicked ritualist', () => 
  vm.runInContext(readFileSync(new URL('../dist/js/draft-feedback.js',import.meta.url),'utf8'),context);
  const player=(hero,team='sapphire')=>({team,roster:{0:{hero,priority:2}}});
  const notes=context.quickDraftFeedback([player('Haze'),player('Ivy','amber')],'sapphire');
- assert.equal(notes.find(note=>note.label==='No support').suggestion,'Try Paige.');
- assert.ok(notes.every(note=>note.warning));
- assert.equal(context.quickDraftFeedback([player('Dynamo')],'sapphire')[0].label,'Core roles covered');
- assert.equal(context.quickDraftFeedback([],'sapphire')[0].warning,false);
+ assert.equal(notes.find(note=>note.label==='Support').suggestion,'Try Paige.');
+ assert.equal(notes.find(note=>note.label==='Damage').covered,true);
+ assert.equal(notes.find(note=>note.label==='Pick / catch').warning,true);
+ assert.equal(notes.find(note=>note.label==='Frontline / tanks').warning,true);
+ const covered=context.quickDraftFeedback([player('Dynamo'),player('Bebop')],'sapphire');
+ assert.equal(covered.length,4);
+ assert.ok(covered.every(note=>note.covered && !note.warning));
+ const empty=context.quickDraftFeedback([],'sapphire');
+ assert.equal(empty.length,4);
+ assert.ok(empty.every(note=>note.warning && !note.covered));
+});
+
+test('team timing follows top picks and flags incomplete drafts', () => {
+ const context=vm.createContext({});
+ vm.runInContext(readFileSync(new URL('../dist/js/draft-feedback.js',import.meta.url),'utf8'),context);
+ const player=(hero,team='sapphire')=>({team,roster:{0:{hero,priority:2}}});
+ const timing=picks=>context.teamTimingFeedback(picks,'sapphire');
+ assert.equal(timing([]).kind,'neutral');
+ assert.equal(timing([player('Abrams'),player('Billy')]).kind,'early');
+ assert.equal(timing([player('Haze'),player('Seven')]).kind,'late');
+ assert.equal(timing([player('Abrams'),player('Haze')]).kind,'mixed');
+ assert.equal(timing([player('Paige')]).kind,'flexible');
+ assert.equal(timing([player('Haze'),player('Abrams','amber')]).kind,'late');
+ assert.equal(timing([player('Unknown')]).label,'Timing unavailable');
+ const full=['Haze','Seven','Wraith','Dynamo','Ivy','Mo & Krill'].map(hero=>player(hero));
+ assert.equal(timing(full).provisional,false);
+ full[0].roster[1]={hero:'Abrams',priority:2};
+ assert.equal(timing(full).provisional,true);
+ full[0].roster[1].priority=3;
+ assert.match(timing(full).detail,/Early pressure: Abrams/);
 });

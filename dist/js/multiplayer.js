@@ -133,6 +133,8 @@ function renderMatchTeams() {
 function renderDraftFeedback() {
   const container=$('draft-feedback'); container.replaceChildren();
   const quick=$('quick-feedback'); quick.replaceChildren();
+  const timing=$('team-timing'); timing.replaceChildren();
+  $('team-timing-section').hidden=!current || !!current.closed;
   $('quick-feedback-section').hidden=!current || !!current.closed;
   $('draft-feedback-section').hidden=!current || !!current.closed;
   if(!current || current.closed)return;
@@ -147,13 +149,23 @@ function renderDraftFeedback() {
     panel.append(heading,list);container.append(panel);
     const summary=document.createElement('section');summary.className=`draft-feedback-card draft-feedback-${team}`;
     const title=document.createElement('h3');title.textContent=label;summary.append(title);
+    const roles=document.createElement('div');roles.className='quick-feedback-roles';
     for(const note of quickDraftFeedback(players,team)){
-      const row=document.createElement('p');row.className='quick-feedback-note';
-      const status=document.createElement('strong');status.className=note.warning?'draft-role-warning':'draft-role-neutral';status.textContent=note.label;
+      const row=document.createElement('p');row.className=`quick-feedback-note ${note.covered ? 'role-covered' : note.warning ? 'role-missing' : 'role-unknown'}`;
+      const status=document.createElement('strong');status.className=note.warning?'draft-role-warning':'draft-role-neutral';status.textContent=`${note.covered ? '✓ ' : note.warning ? '✕ ' : ''}${note.label}${note.covered ? ' · Covered' : note.warning ? ' · Missing' : ''}`;
       const suggestion=document.createElement('span');suggestion.textContent=note.suggestion;
-      row.append(status,suggestion);summary.append(row);
+      row.append(status,suggestion);roles.append(row);
     }
-    quick.append(summary);
+    summary.append(roles);quick.append(summary);
+    const outlook=teamTimingFeedback(players,team);
+    const timingCard=document.createElement('section');timingCard.className=`draft-feedback-card draft-feedback-${team}`;
+    const timingTitle=document.createElement('h3');timingTitle.textContent=label;
+    const badge=document.createElement('strong');badge.className=`team-timing-badge timing-${outlook.kind}`;badge.textContent=outlook.label;
+    const detail=document.createElement('p');detail.className='match-help';detail.textContent=outlook.detail;
+    const plan=document.createElement('p');plan.className='timing-plan';plan.textContent=outlook.plan;
+    timingCard.append(timingTitle,badge,detail,plan);
+    if(outlook.provisional){const note=document.createElement('p');note.className='match-help';note.textContent='Provisional — finish the lineup and set clear top priorities.';timingCard.append(note);}
+    timing.append(timingCard);
   }
 }
 function renderMatch() {

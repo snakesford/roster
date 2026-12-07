@@ -170,3 +170,18 @@
 .draft-role-neutral{color:var(--text)}
 .quick-feedback-note span{color:var(--muted)}
 [data-theme="light"] .draft-role-warning{color:#a42d37}
+
+.quick-feedback-note{padding:10px 12px;border:1px solid var(--line);border-radius:6px}
+.quick-feedback-note.role-covered{border-color:#4fa779;background:#4fa77918}
+.quick-feedback-note.role-missing{border-color:#d75b66;background:#d75b6618}
+.role-covered .draft-role-neutral{color:#83d9a5}
+[data-theme="light"] .role-covered .draft-role-neutral{color:#216d3d}
+
+.quick-feedback-roles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.quick-feedback-roles .quick-feedback-note{min-width:0;margin:0;padding:10px}
+
+#team-timing-section{margin-top:24px}
+.team-timing-badge{display:inline-block;padding:8px 12px;border:1px solid var(--line);border-radius:6px;font-size:13px;color:var(--text);background:var(--panel)}
+.timing-early{border-color:var(--gold);color:var(--gold)}
+.timing-late{border-color:var(--mint);color:var(--mint)}
+.timing-plan{margin:12px 0 0;font-size:13px;line-height:1.6;color:var(--text)}
