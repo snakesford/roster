@@ -177,3 +177,14 @@ test('compatibility kit coverage includes every selectable ritualist', () => {
  vm.runInContext(readFileSync(new URL('../dist/js/draft-feedback.js',import.meta.url),'utf8'),context);
  assert.equal(vm.runInContext('heroCatalog.filter(hero=>!ritualistKits[hero.name]).length',context),0);
 });
+
+test('quick feedback flags role gaps and suggests an unpicked ritualist', () => {
+ const context=vm.createContext({});
+ vm.runInContext(readFileSync(new URL('../dist/js/draft-feedback.js',import.meta.url),'utf8'),context);
+ const player=(hero,team='sapphire')=>({team,roster:{0:{hero,priority:2}}});
+ const notes=context.quickDraftFeedback([player('Haze'),player('Ivy','amber')],'sapphire');
+ assert.equal(notes.find(note=>note.label==='No support').suggestion,'Try Paige.');
+ assert.ok(notes.every(note=>note.warning));
+ assert.equal(context.quickDraftFeedback([player('Dynamo')],'sapphire')[0].label,'Core roles covered');
+ assert.equal(context.quickDraftFeedback([],'sapphire')[0].warning,false);
+});

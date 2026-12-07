@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="css/hero-selection.css">
 <link rel="stylesheet" href="css/typography.css">
 <link rel="stylesheet" href="css/deadlock-theme.css">
-<link rel="stylesheet" href="css/multiplayer.css?v=draft-feedback-1">
+<link rel="stylesheet" href="css/multiplayer.css?v=quick-feedback-1">
 <link rel="stylesheet" href="css/light-theme.css?v=1">
 </head>
 <body>
@@ -58,6 +58,10 @@
 <div id="draft-feedback" class="draft-feedback-grid"></div>
 <p class="match-help">Kit references: <a href="https://deadlock.wiki/Heroes" target="_blank" rel="noopener noreferrer">Deadlock Wiki</a>. Reviewed December 7, 2026. Suggestions are based on abilities, not win-rate predictions.</p>
 </section>
+<section id="quick-feedback-section" aria-labelledby="quick-feedback-title" hidden>
+<div class="match-lobby-heading"><h2 id="quick-feedback-title">Quick feedback</h2><p>Role gaps in the current top-priority picks.</p></div>
+<div id="quick-feedback" class="draft-feedback-grid"></div>
+</section>
 </main>
 <main id="account-page" hidden>
 <div class="intro"><div><p class="eyebrow">YOUR PLAYER PROFILE</p><h1>ACCOUNT</h1><p class="subtitle">Your name. Your favorite ritualists. Ready for your next match.</p></div></div>
@@ -91,6 +95,6 @@
 <script src="js/account.js?v=ritualists-1"></script>
 <script src="js/navigation.js?v=random-ritualists-1"></script>
 <script src="js/firebase-config.js"></script>
-<script src="js/draft-feedback.js?v=1"></script>
-<script type="module" src="js/multiplayer.js?v=ritualist-synergy-1"></script>
+<script src="js/draft-feedback.js?v=quick-feedback-1"></script>
+<script type="module" src="js/multiplayer.js?v=quick-feedback-1"></script>
 </body></html>

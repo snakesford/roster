@@ -94,3 +94,23 @@ function draftFeedback(players, team) {
   if(tied.length)notes.push(`Provisional picks for ${tied.join(', ')}: equal priorities use the first roster entry. Set one higher priority to analyze the intended pick.`);
   return notes;
 }
+
+function quickDraftFeedback(players, team) {
+  const topPick=player=>Object.values(player.roster || {}).sort((a,b)=>(b.priority || 0)-(a.priority || 0))[0]?.hero;
+  const picks=players.filter(player=>player.team===team).map(topPick).filter(Boolean);
+  if(!picks.length)return [{label:'No picks yet',suggestion:'Select ritualists to get suggestions.',warning:false}];
+  if(picks.some(name=>!ritualistKits[name]))return [{label:'Some picks are unreviewed',suggestion:'Role feedback is unavailable for this lineup.',warning:false}];
+  const taken=new Set(players.filter(player=>['sapphire','amber'].includes(player.team)).map(topPick).filter(Boolean));
+  const notes=[];
+  for(const [role,label,preferred] of [
+    ['support','No support',['Ivy','Paige','Kelvin','Rem','Dynamo','McGinnis','Viscous','Nurse Harrow','Solomon']],
+    ['frontline','No frontline',['Abrams','Mo & Krill','Victor','Billy','Rat King','Kelvin','Dynamo','Warden','Baba']],
+    ['engage','No initiator',['Dynamo','Lash','Mo & Krill','Abrams','Holliday','Wraith','Paradox']]
+  ]){
+    if(picks.some(name=>ritualistKits[name][role]))continue;
+    const candidates=[...new Set([...preferred,...Object.keys(ritualistKits).filter(name=>ritualistKits[name][role])])];
+    const suggestion=candidates.find(name=>!taken.has(name));
+    notes.push({label,suggestion:suggestion?`Try ${suggestion}.`:'All suggested ritualists are already picked. Coordinate a swap.',warning:true});
+  }
+  return notes.length?notes:[{label:'Core roles covered',suggestion:'Support, frontline, and initiation are present.',warning:false}];
+}

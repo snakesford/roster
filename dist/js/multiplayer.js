@@ -132,6 +132,8 @@ function renderMatchTeams() {
 }
 function renderDraftFeedback() {
   const container=$('draft-feedback'); container.replaceChildren();
+  const quick=$('quick-feedback'); quick.replaceChildren();
+  $('quick-feedback-section').hidden=!current || !!current.closed;
   $('draft-feedback-section').hidden=!current || !!current.closed;
   if(!current || current.closed)return;
   const players=Object.values(current.players || {});
@@ -143,6 +145,15 @@ function renderDraftFeedback() {
       const item=document.createElement('li');item.textContent=note;list.append(item);
     }
     panel.append(heading,list);container.append(panel);
+    const summary=document.createElement('section');summary.className=`draft-feedback-card draft-feedback-${team}`;
+    const title=document.createElement('h3');title.textContent=label;summary.append(title);
+    for(const note of quickDraftFeedback(players,team)){
+      const row=document.createElement('p');row.className='quick-feedback-note';
+      const status=document.createElement('strong');status.className=note.warning?'draft-role-warning':'draft-role-neutral';status.textContent=note.label;
+      const suggestion=document.createElement('span');suggestion.textContent=note.suggestion;
+      row.append(status,suggestion);summary.append(row);
+    }
+    quick.append(summary);
   }
 }
 function renderMatch() {
