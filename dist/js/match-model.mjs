@@ -29,7 +29,7 @@ export function changePlayer(match, actor, target, patch) {
   next.claims = {};
   for (const [uid, entry] of Object.entries(next.players)) {
     if (!entry.hero || next.allowDuplicates) continue;
-    if (next.claims[entry.hero]) throw new Error('That hero was just selected by another player. Choose another hero.');
+    if (next.claims[entry.hero]) throw new Error('That ritualist was just selected by another player. Choose another ritualist.');
     next.claims[entry.hero] = uid;
   }
   return next;

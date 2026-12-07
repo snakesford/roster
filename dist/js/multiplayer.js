@@ -1,4 +1,4 @@
-import {changePlayer, newPlayer, joinMatch, bootPlayer, closeMatch, leaveMatch, profileRoster, validateName, createMatchCode} from './match-model.mjs?v=match-code-1';
+import {changePlayer, newPlayer, joinMatch, bootPlayer, closeMatch, leaveMatch, profileRoster, validateName, createMatchCode} from './match-model.mjs?v=ritualists-1';
 const $ = id => document.getElementById(id);
 const message = text => { $('match-status').textContent = text; if (current) $('status').textContent = text; };
 let sdk, db, uid, matchId, current, connected = false, busy = false, unsubscribe;
@@ -86,8 +86,7 @@ function renderMatchCounts() {
     card.style.setProperty('--tier-color', color);
     const title = document.createElement('h2'); title.textContent = label;
     const number = document.createElement('strong'); number.textContent = count;
-    const caption = document.createElement('span'); caption.textContent = tier === 'all' ? 'In this match' : `${players.length ? Math.round(count / players.length * 100) : 0}% of the lobby`;
-    card.append(title, number, caption); container.append(card);
+    card.append(title, number); container.append(card);
   }
 }
 function renderMatchTeams() {
@@ -154,6 +153,14 @@ function renderMatch() {
     message('Match closed. Create a new match to play again.');
     return;
   }
+  const teamLists = {};
+  for (const [team, label] of [['sapphire', 'Archmother'], ['amber', 'Hidden King'], ['unassigned', 'Choose a team']]) {
+    const section = document.createElement('section'); section.className = `lobby-team lobby-team-${team}`;
+    const title = document.createElement('h3'); title.className = 'lobby-team-title'; title.textContent = label;
+    const cards = document.createElement('div'); cards.className = 'lobby-team-cards';
+    section.append(title, cards); list.append(section); teamLists[team] = cards;
+    if (team === 'unassigned') section.hidden = !Object.values(current?.players || {}).some(player => !['sapphire', 'amber'].includes(player.team));
+  }
   for (const [id, player] of Object.entries(current?.players || {})) {
     const card = document.createElement('section'); card.className = 'player-stat-card';
     const header = document.createElement('div'); header.className = 'match-player-header';
@@ -200,8 +207,28 @@ function renderMatch() {
       marker.setAttribute('aria-label', `Priority ${entry.priority || 0}`); portrait.append(marker);
       item.append(portrait); heroes.append(item);
     }
-    if (!heroes.children.length) { const empty = document.createElement('li'); empty.className = 'heroes-empty'; empty.textContent = 'No heroes selected'; heroes.append(empty); }
-    rosterSection.append(rosterLabel, heroes); fields.append(winsSection, rosterSection); card.append(fields);
+    if (!heroes.children.length) { const empty = document.createElement('li'); empty.className = 'heroes-empty'; empty.textContent = 'No ritualists selected'; heroes.append(empty); }
+    const selectHeroes = document.createElement('button'); selectHeroes.type = 'button';
+    selectHeroes.className = 'select-roster-heroes'; selectHeroes.textContent = 'Select ritualists';
+    selectHeroes.setAttribute('aria-label', `Select ritualists for ${player.name}`);
+    selectHeroes.disabled = !editable;
+    selectHeroes.onclick = () => {
+      const editingMatchId = matchId;
+      const entries = Object.values(player.roster || {});
+      editHeroes({
+        favoriteHeroes: entries.map(entry => entry.hero),
+        favoriteHeroPriorities: Object.fromEntries(entries.map(entry => [entry.hero, entry.priority || 0]))
+      }, async (favoriteHeroes, favoriteHeroPriorities) => {
+        if (matchId !== editingMatchId) return;
+        const saved = await updatePlayer(id, {roster: profileRoster({favoriteHeroes, favoriteHeroPriorities})});
+        if (saved && id === uid) {
+          account.favoriteHeroes = favoriteHeroes;
+          account.favoriteHeroPriorities = favoriteHeroPriorities;
+          saveAccount('Ritualists saved.'); renderAccount();
+        }
+      });
+    };
+    rosterSection.append(rosterLabel, heroes, selectHeroes); fields.append(winsSection, rosterSection); card.append(fields);
     const teamChoices = document.createElement('div'); teamChoices.className = 'team-choices';
     teamChoices.setAttribute('role', 'group');
     teamChoices.setAttribute('aria-label', `Team for ${player.name}`);
@@ -222,13 +249,13 @@ function renderMatch() {
       boot.onclick = () => updateMatch(value => bootPlayer(value, uid, id));
       card.append(boot);
     }
-    list.append(card);
+    (teamLists[player.team] || teamLists.unassigned).append(card);
   }
 }
 window.addEventListener('account:heroes-changed', async event => {
   if (!current?.players?.[uid] || current.closed) return;
   const saved = await updatePlayer(uid, {roster: profileRoster(event.detail)});
-  if (!saved) $('account-status').textContent = 'Heroes saved on this device. Reconnect and save again to update the match.';
+  if (!saved) $('account-status').textContent = 'Ritualists saved on this device. Reconnect and save again to update the match.';
 });
 window.addEventListener('account:name-changed', async event => {
   if (!current?.players?.[uid] || current.closed) return;

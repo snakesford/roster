@@ -8,11 +8,11 @@
 <link rel="stylesheet" href="css/hero-selection.css">
 <link rel="stylesheet" href="css/typography.css">
 <link rel="stylesheet" href="css/deadlock-theme.css">
-<link rel="stylesheet" href="css/multiplayer.css?v=team-buttons-2">
+<link rel="stylesheet" href="css/multiplayer.css?v=subtle-stats-4">
 <link rel="stylesheet" href="css/light-theme.css?v=1">
 </head>
 <body>
-<header><a class="brand" href="./"><span class="logo">▥</span> roster<span class="brand-dot">.</span></a><span class="header-note">A little order for your lineup.</span><div class="theme-control"><label for="theme-select">Theme</label><select id="theme-select"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div><span class="local"><i></i> Saved on this device</span></header>
+<header><a class="brand" href="./"><span class="logo">▥</span> roster<span class="brand-dot">.</span></a><div class="theme-control"><label for="theme-select">Theme</label><select id="theme-select"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div><span class="local"><i></i> Saved on this device</span></header>
 <main id="skills-page" hidden>
 <div class="intro"><div><p class="eyebrow">DEADLOCK / SKILL DIVISIONS</p><h1>BUILD YOUR LINEUP</h1><p class="subtitle">Every player has a place. Find theirs.</p></div><div class="total"><strong id="total">0</strong><span>PLAYERS ASSIGNED</span></div></div>
 <section class="quick-add" aria-label="Add a name"><form id="add-form"><label for="name">Add to the board</label><div class="fields"><input id="name" placeholder="Enter a name…" maxlength="60" required autocomplete="off"><select id="tier" aria-label="Choose a tier"><option value="unsorted">Unsorted</option><option value="high">High</option><option value="mid">Mid</option><option value="newer">Newer</option></select><button class="primary" type="submit"><span>＋</span> Add name</button></div></form></section>
@@ -21,7 +21,7 @@
 <p id="status" role="status" aria-live="polite"></p>
 </main>
 <main id="match-page" hidden>
-<div class="intro match-intro"><div class="match-intro-title"><p class="eyebrow">DEADLOCK / LIVE SCRIMS</p><h1 id="match-title">MATCH LOBBY</h1><p class="subtitle">Share a match. Pick your hero. Ready up.</p></div>
+<div class="intro match-intro"><div class="match-intro-title"><h1 id="match-title">MATCH LOBBY</h1></div>
 <div id="match-share" class="quick-add" hidden>
 <div><label for="match-link">Invite link</label><div class="fields"><input id="match-link" readonly><button id="match-copy">Copy link</button></div></div>
 <div><label for="match-share-code">Match code</label><div class="fields"><input id="match-share-code" readonly><button id="match-copy-code">Copy code</button></div></div>
@@ -55,10 +55,10 @@
 </section>
 </main>
 <main id="account-page" hidden>
-<div class="intro"><div><p class="eyebrow">YOUR PLAYER PROFILE</p><h1>ACCOUNT</h1><p class="subtitle">Your name. Your favorite heroes. Ready for your next match.</p></div></div>
+<div class="intro"><div><p class="eyebrow">YOUR PLAYER PROFILE</p><h1>ACCOUNT</h1><p class="subtitle">Your name. Your favorite ritualists. Ready for your next match.</p></div></div>
 <div class="account-layout">
 <section id="account-name-panel" class="quick-add account-panel"><h2>Player name</h2><p class="match-help" id="account-name-help">Used when you create or join a match.</p><form id="account-form"><label for="account-name">Display name</label><input id="account-name" maxlength="60" required autocomplete="nickname" placeholder="Enter your user name" aria-describedby="account-name-help"><button class="primary" type="submit">Save name</button></form></section>
-<section class="quick-add account-panel"><h2>Your heroes</h2><p class="match-help">Choose up to 3 favorites and set their priority. Pick your match hero in the lobby.</p><div id="account-heroes" class="account-heroes"></div><button id="account-select-heroes" class="primary" type="button">Select heroes</button></section>
+<section class="quick-add account-panel"><h2>Your ritualists</h2><p class="match-help">Choose up to 3 favorites and set their priority. Pick your match ritualist in the lobby.</p><div id="account-heroes" class="account-heroes"></div><button id="account-select-heroes" class="primary" type="button">Select ritualists</button></section>
 </div>
 <p class="match-help">Your profile is saved on this device.</p><p id="account-status" role="status" aria-live="polite"></p>
 </main>
@@ -72,8 +72,8 @@
 <div class="selection-backdrop" aria-hidden="true"></div>
 <div class="hero-showcase" aria-hidden="true"><img id="hero-render" alt=""><div class="hero-title-block"><p>YOUR ROSTER</p><h3 id="hero-preview-name"></h3><span id="hero-preview-priority">AVAILABLE</span></div></div>
 <form id="heroes-form">
-<div class="selection-heading"><p>DEADLOCK</p><h2 id="heroes-title">SELECT 3 HEROES</h2><button type="button" id="heroes-close" aria-label="Close hero selector">×</button></div>
-<div id="heroes-grid" aria-label="Heroes, sorted alphabetically"></div>
+<div class="selection-heading"><p>DEADLOCK</p><h2 id="heroes-title">SELECT 3 RITUALISTS</h2><button type="button" id="heroes-close" aria-label="Close ritualist selector">×</button></div>
+<div id="heroes-grid" aria-label="Ritualists, sorted alphabetically"></div>
 <div class="selection-controls">
 <p id="heroes-selection-status" role="status" aria-live="polite"></p>
 <div id="heroes-selected" aria-label="Selected favorites"></div>
@@ -83,8 +83,8 @@
 </form></dialog>
 <script src="js/app.js?v=roster-sync-2"></script>
 <script src="js/heroes.js"></script>
-<script src="js/account.js?v=setup-visibility-1"></script>
+<script src="js/account.js?v=ritualists-1"></script>
 <script src="js/navigation.js?v=no-queue-1"></script>
 <script src="js/firebase-config.js"></script>
-<script type="module" src="js/multiplayer.js?v=quiet-status-1"></script>
+<script type="module" src="js/multiplayer.js?v=stats-counts-only-1"></script>
 </body></html>

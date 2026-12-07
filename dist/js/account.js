@@ -40,8 +40,8 @@ function renderAccount(){
     const priority=document.createElement('span');priority.textContent=['Favorite','Medium priority','High priority'][account.favoriteHeroPriorities[name]||0];
     card.append(image,caption,priority);list.append(card);
   }
-  if(!account.favoriteHeroes.length){const empty=document.createElement('p');empty.className='match-help';empty.textContent='No heroes selected yet.';list.append(empty);}
-  document.querySelector('#account-select-heroes').textContent=account.favoriteHeroes.length?'Edit heroes':'Select heroes';
+  if(!account.favoriteHeroes.length){const empty=document.createElement('p');empty.className='match-help';empty.textContent='No ritualists selected yet.';list.append(empty);}
+  document.querySelector('#account-select-heroes').textContent=account.favoriteHeroes.length?'Edit ritualists':'Select ritualists';
   if(!accountStorageAvailable)document.querySelector('#account-status').textContent='Profile storage is unavailable on this device.';
 }
 document.querySelector('#account-form').onsubmit=event=>{
@@ -53,7 +53,7 @@ document.querySelector('#match-name').oninput=event=>event.target.setCustomValid
 document.querySelector('#account-name').oninput=event=>event.target.setCustomValidity('');
 document.querySelector('#account-select-heroes').onclick=()=>editHeroes(account,(heroes,priorities)=>{
   account.favoriteHeroes=heroes;account.favoriteHeroPriorities=priorities;
-  saveAccount('Heroes saved.');renderAccount();
+  saveAccount('Ritualists saved.');renderAccount();
   window.dispatchEvent(new CustomEvent('account:heroes-changed',{detail:window.getAccountProfile()}));
 });
 if(account.name)document.querySelector('#match-name').value=account.name;
