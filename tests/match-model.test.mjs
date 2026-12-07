@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {changePlayer, newPlayer, joinMatch, bootPlayer, closeMatch, leaveMatch, createMatchCode} from '../dist/js/match-model.mjs';
+import {changePlayer, newPlayer, joinMatch, bootPlayer, closeMatch, leaveMatch, createMatchCode, requestSwap, acceptSwap, cancelSwap} from '../dist/js/match-model.mjs';
 const fixture = () => ({owner: 'a', allowDuplicates: false, players: {a: newPlayer('Alice'), b: newPlayer('Bob')}});
 test('match codes use only unambiguous letters and numbers and fit database IDs', () => {
   for (let i = 0; i < 20; i++) assert.match(createMatchCode(), /^[A-HJ-NP-Z2-9]{20}$/);
@@ -144,4 +144,26 @@ test('teams cap at six including admin assignments and free space after switchin
   state=changePlayer(state,'p6','p6',{team});
   assert.equal(Object.values(state.players).filter(p=>p.team===team).length,6);
  }
+});
+
+test('swaps need recipient consent, preserve identity, and expire when positions change', () => {
+ let state={owner:'a',slots:{'0':'a'},players:{a:newPlayer('Alice')}};
+ state=joinMatch(state,'b','Bob');state.players.a.team='sapphire';state.players.b.team='amber';
+ const pending=requestSwap(state,'a','b');
+ assert.equal(pending.players.a.team,'sapphire');
+ assert.throws(()=>acceptSwap(pending,'a'),/requested player/);
+ assert.throws(()=>requestSwap(pending,'b','a'),/pending/);
+ const swapped=acceptSwap(pending,'b');
+ assert.equal(swapped.players.a.team,'amber');assert.equal(swapped.players.b.team,'sapphire');
+ assert.equal(swapped.players.a.slot,'1');assert.equal(swapped.slots['0'],'b');
+ assert.equal(swapped.players.a.name,'Alice');assert.equal(swapped.owner,'a');
+ assert.equal(swapped.swap,undefined);
+ assert.throws(()=>acceptSwap(swapped,'b'),/requested player/);
+ assert.equal(cancelSwap(pending,'b').swap,undefined);
+ const stale=changePlayer(pending,'b','b',{team:'sapphire'});
+ assert.throws(()=>acceptSwap(stale,'b'),/lineup changed/);
+ assert.equal(leaveMatch(pending,'b').swap,undefined);
+ assert.equal(bootPlayer(pending,'a','b').swap,undefined);
+ state.players.b.team='sapphire';
+ assert.equal(acceptSwap(requestSwap(state,'a','b'),'b').players.a.slot,'1');
 });

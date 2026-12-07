@@ -68,6 +68,7 @@ export function bootPlayer(match, actor, target) {
   const next = structuredClone(match);
   delete next.slots[next.players[target].slot];
   delete next.players[target];
+  if(next.swap && [next.swap.from,next.swap.to].includes(target))delete next.swap;
   for (const [hero, uid] of Object.entries(next.claims || {})) {
     if (uid === target) delete next.claims[hero];
   }
@@ -86,6 +87,7 @@ export function leaveMatch(match, actor) {
   const next = structuredClone(match);
   delete next.slots[next.players[actor].slot];
   delete next.players[actor];
+  if(next.swap && [next.swap.from,next.swap.to].includes(actor))delete next.swap;
   for (const [hero, uid] of Object.entries(next.claims || {})) {
     if (uid === actor) delete next.claims[hero];
   }
@@ -95,4 +97,32 @@ export function leaveMatch(match, actor) {
     else next.closed = true;
   }
   return next;
+}
+
+export function requestSwap(match, actor, target) {
+  if (!match?.players?.[actor] || !match.players[target]) throw new Error('Both players must be in the lobby.');
+  if (match.closed) throw new Error('This match is closed.');
+  if (actor === target) throw new Error('Choose another player to swap with.');
+  if (match.swap) throw new Error('A swap request is already pending. Accept or cancel it first.');
+  const from=match.players[actor], to=match.players[target];
+  if (![from.team,to.team].every(team=>['sapphire','amber'].includes(team))) throw new Error('Both players must choose a team first.');
+  return {...structuredClone(match),swap:{from:actor,to:target,fromSlot:from.slot,toSlot:to.slot,fromTeam:from.team,toTeam:to.team}};
+}
+export function acceptSwap(match, actor) {
+  if (!match || match.closed) throw new Error('This match is closed.');
+  const swap=match.swap;
+  if (!swap || swap.to !== actor) throw new Error('Only the requested player can accept this swap.');
+  const from=match.players?.[swap.from], to=match.players?.[swap.to];
+  if (!from || !to || from.slot!==swap.fromSlot || to.slot!==swap.toSlot || from.team!==swap.fromTeam || to.team!==swap.toTeam) throw new Error('The lineup changed. Cancel this request and send a new one.');
+  const next=structuredClone(match);
+  next.players[swap.from].team=swap.toTeam; next.players[swap.from].slot=swap.toSlot;
+  next.players[swap.to].team=swap.fromTeam; next.players[swap.to].slot=swap.fromSlot;
+  next.slots[swap.fromSlot]=swap.to; next.slots[swap.toSlot]=swap.from;
+  delete next.swap;
+  return next;
+}
+export function cancelSwap(match, actor) {
+  if (!match || match.closed) throw new Error('This match is closed.');
+  if (!match.swap || ![match.swap.from,match.swap.to,match.owner].includes(actor)) throw new Error('You cannot cancel this swap.');
+  const next=structuredClone(match);delete next.swap;return next;
 }

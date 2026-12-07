@@ -1,4 +1,4 @@
-import {changePlayer, newPlayer, joinMatch, bootPlayer, closeMatch, leaveMatch, profileRoster, validateName, createMatchCode} from './match-model.mjs?v=team-limit-1';
+import {changePlayer, newPlayer, joinMatch, bootPlayer, closeMatch, leaveMatch, profileRoster, validateName, createMatchCode, requestSwap, acceptSwap, cancelSwap} from './match-model.mjs?v=consensual-swaps-1';
 const $ = id => document.getElementById(id);
 const message = text => { $('match-status').textContent = text; if (current) $('status').textContent = text; };
 let sdk, db, uid, matchId, current, connected = false, busy = false, unsubscribe;
@@ -97,7 +97,7 @@ function renderMatchTeams() {
   if (container.hidden) return;
   for (const [team, name] of [['sapphire', 'Archmother'], ['amber', 'Hidden King']]) {
     const panel = document.createElement('section'); panel.className = `match-team match-team-${team}`;
-    const players = Object.values(current.players || {}).filter(player => player.team === team)
+    const players = Object.entries(current.players || {}).map(([id,player])=>({...player,id})).filter(player => player.team === team)
       .sort((a, b) => Number(a.slot) - Number(b.slot));
     const heading = document.createElement('h2'); heading.textContent = `${name} · ${players.length}`;
     panel.append(heading);
@@ -105,12 +105,23 @@ function renderMatchTeams() {
     for (let slot = 0; slot < Math.max(6, players.length); slot++) {
       const player = players[slot];
       const row = document.createElement('li'); row.className = 'match-team-player';
+      const actions=document.createElement('div');actions.className='team-slot-actions';row.append(actions);
       if (!player) {
         row.classList.add('match-team-empty');
         row.setAttribute('aria-label', `${name} empty player slot ${slot + 1}`);
         const placeholder = document.createElement('div'); placeholder.className = 'match-team-hero';
         const spacer = document.createElement('strong'); spacer.setAttribute('aria-hidden', 'true');
         row.append(spacer, placeholder); list.append(row); continue;
+      }
+      if (player.id !== uid && current.players?.[uid] && ['sapphire','amber'].includes(current.players[uid].team)) {
+        const incoming=current.swap?.from===player.id && current.swap?.to===uid;
+        const swapButton=document.createElement('button');swapButton.type='button';swapButton.className='team-swap-button';
+        swapButton.textContent=incoming?'✉':'⇄';
+        swapButton.setAttribute('aria-label',incoming?`Accept swap with ${player.name}`:`Request swap with ${player.name}`);
+        swapButton.title=incoming?`Accept swap with ${player.name}`:`Request swap with ${player.name}`;
+        swapButton.disabled=!connected || busy || (!!current.swap && !incoming);
+        swapButton.onclick=()=>updateMatch(value=>incoming?acceptSwap(value,uid):requestSwap(value,uid,player.id));
+        actions.append(swapButton);
       }
       const top = Object.values(player.roster || {}).sort((a, b) => (b.priority || 0) - (a.priority || 0))[0];
       const hero = heroCatalog.find(hero => hero.name === top?.hero);
@@ -159,6 +170,26 @@ function renderDraftFeedback() {
     timing.append(timingCard);
   }
 }
+function renderSwapRequest() {
+  const container=$('match-swap-request');container.replaceChildren();
+  const swap=current?.swap;
+  container.hidden=!swap || !!current?.closed;
+  if(container.hidden)return;
+  const from=current.players?.[swap.from]?.name || 'A player';
+  const to=current.players?.[swap.to]?.name || 'a player';
+  const text=document.createElement('span');
+  text.textContent=uid===swap.to?`${from} wants to swap team positions with you.`:`${from} requested a swap with ${to}. Waiting for confirmation.`;
+  container.append(text);
+  if(uid===swap.to){
+    const accept=document.createElement('button');accept.type='button';accept.className='team-swap-button';accept.textContent='✉ Accept swap';
+    accept.setAttribute('aria-label',`Accept swap with ${from}`);accept.disabled=!connected || busy;
+    accept.onclick=()=>updateMatch(value=>acceptSwap(value,uid));container.append(accept);
+  }
+  if([swap.from,swap.to,current.owner].includes(uid)){
+    const cancel=document.createElement('button');cancel.type='button';cancel.textContent=uid===swap.to?'Decline':'Cancel request';cancel.disabled=!connected || busy;
+    cancel.onclick=()=>updateMatch(value=>cancelSwap(value,uid));container.append(cancel);
+  }
+}
 function renderMatch() {
   controls();
   $('match-lobby').hidden = !current || !!current.closed;
@@ -176,6 +207,7 @@ function renderMatch() {
   } : null}));
   renderMatchCounts();
   renderMatchTeams();
+  renderSwapRequest();
   renderDraftFeedback();
   $('match-title').textContent = current?.name || 'MATCH LOBBY';
   const list = $('match-players'); list.replaceChildren();

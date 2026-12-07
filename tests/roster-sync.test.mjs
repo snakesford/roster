@@ -214,3 +214,30 @@ test('team timing follows top picks and flags incomplete drafts', () => {
  full[0].roster[1].priority=3;
  assert.match(timing(full).detail,/Early pressure: Abrams/);
 });
+
+test('team cards offer a swap request and show the recipient an envelope', () => {
+ const nodes=new Map();const element=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);};
+ const context=vm.createContext({
+  document:{getElementById:element,createElement:()=>new Element()},
+  window:{addEventListener(){}},URL,location:{href:'https://example.test/'},heroCatalog:[]
+ });
+ const source=readFileSync(new URL('../dist/js/multiplayer.js',import.meta.url),'utf8').replace(/^import .*;\n/,'').replace(/initialize\(\);\s*$/,'');
+ vm.runInContext(source,context);
+ vm.runInContext("uid='a';connected=true;current={owner:'a',players:{a:{name:'Alice',slot:'0',team:'sapphire'},b:{name:'Bob',slot:'1',team:'amber'}}};renderMatchTeams();renderSwapRequest()",context);
+ const actions=team=>element('match-teams').children[team].children[1].children[0].children[0];
+ assert.equal(actions(0).children.length,0);
+ assert.equal(actions(1).children[0].textContent,'⇄');
+ assert.equal(actions(1).children[0].disabled,false);
+ assert.equal(element('match-swap-request').hidden,true);
+ vm.runInContext("current.swap={from:'a',to:'b'};renderMatchTeams();renderSwapRequest()",context);
+ assert.equal(actions(1).children[0].disabled,true);
+ assert.equal(element('match-swap-request').children[1].textContent,'Cancel request');
+ vm.runInContext("uid='b';renderMatchTeams();renderSwapRequest()",context);
+ assert.equal(actions(0).children[0].textContent,'✉');
+ assert.equal(actions(0).children[0].disabled,false);
+ assert.equal(element('match-swap-request').children[1].textContent,'✉ Accept swap');
+ assert.equal(element('match-swap-request').children[2].textContent,'Decline');
+ vm.runInContext('connected=false;renderMatchTeams();renderSwapRequest()',context);
+ assert.equal(actions(0).children[0].disabled,true);
+ assert.equal(element('match-swap-request').children[1].disabled,true);
+});

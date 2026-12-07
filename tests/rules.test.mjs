@@ -3,7 +3,7 @@ import {before, after, beforeEach, test} from 'node:test';
 import assert from 'node:assert/strict';
 import {initializeTestEnvironment, assertFails, assertSucceeds} from '@firebase/rules-unit-testing';
 import {ref, set, get, runTransaction, update, remove, onValue} from 'firebase/database';
-import {changePlayer, newPlayer, joinMatch, bootPlayer, closeMatch, leaveMatch, createMatchCode} from '../dist/js/match-model.mjs';
+import {changePlayer, newPlayer, joinMatch, bootPlayer, closeMatch, leaveMatch, createMatchCode, requestSwap, acceptSwap, cancelSwap} from '../dist/js/match-model.mjs';
 let env;
 const id = 'abcdefghijklmnopqrst';
 const path = `matches/${id}`;
@@ -238,4 +238,53 @@ test('six-player team limit rejects direct writes and concurrent seventh members
   const final=(await get(ref(db('alice'),path))).val();
   assert.equal(Object.values(final.players).filter(player=>player.team===team).length,6);
  }
+});
+
+test('swap consent is enforced and the recipient can exchange full-team positions atomically', async () => {
+ let state=(await get(ref(db('alice'),path))).val();
+ for(let i=2;i<12;i++){
+  const uid='p'+i;
+  state=joinMatch(state,uid,uid);
+  await assertSucceeds(set(ref(db(uid),path),state));
+ }
+ for(const [uid,player] of Object.entries(state.players))player.team=Number(player.slot)<6?'sapphire':'amber';
+ await assertSucceeds(set(ref(db('alice'),path),state));
+ const pending=requestSwap(state,'bob','p6');
+ await assertFails(set(ref(db('alice'),path),pending)); // Cannot forge Bob's consent.
+ await assertSucceeds(set(ref(db('bob'),path),pending));
+ const swapped=acceptSwap(pending,'p6');
+ await assertFails(set(ref(db('bob'),path),swapped)); // Sender cannot accept.
+ await assertFails(set(ref(db('p7'),path),swapped));
+ await assertFails(remove(ref(db('p7'),`${path}/swap`)));
+ const tampered=structuredClone(swapped);tampered.players.bob.name='Changed';
+ await assertFails(set(ref(db('p6'),path),tampered));
+ const partial=structuredClone(pending);partial.players.bob.team='amber';delete partial.swap;
+ await assertFails(set(ref(db('p6'),path),partial));
+ await assertSucceeds(set(ref(db('p6'),path),swapped));
+ const result=(await get(ref(db('alice'),path))).val();
+ assert.equal(result.players.bob.team,'amber');assert.equal(result.players.bob.slot,'6');
+ assert.equal(result.players.p6.team,'sapphire');assert.equal(result.slots['1'],'p6');
+ assert.equal(Object.values(result.players).filter(player=>player.team==='amber').length,6);
+ const replay=structuredClone(state);
+ await assertFails(set(ref(db('p6'),path),replay));
+ const next=requestSwap(result,'bob','p7');
+ await assertSucceeds(set(ref(db('bob'),path),next));
+ await assertSucceeds(set(ref(db('p7'),path),cancelSwap(next,'p7')));
+});
+
+test('same-team swaps work and stale requests cannot be accepted', async () => {
+ let state=(await get(ref(db('alice'),path))).val();
+ state.players.alice.team='sapphire';state.players.bob.team='sapphire';
+ await assertSucceeds(set(ref(db('alice'),path),state));
+ let pending=requestSwap(state,'alice','bob');
+ await assertSucceeds(set(ref(db('alice'),path),pending));
+ await assertSucceeds(set(ref(db('bob'),path),acceptSwap(pending,'bob')));
+ state=(await get(ref(db('alice'),path))).val();
+ pending=requestSwap(state,'alice','bob');
+ await assertSucceeds(set(ref(db('alice'),path),pending));
+ await assertSucceeds(update(ref(db('bob'),`${path}/players/bob`),{team:'amber'}));
+ await assertFails(set(ref(db('bob'),path),acceptSwap(pending,'bob')));
+ const stale=(await get(ref(db('alice'),path))).val();
+ await assertSucceeds(set(ref(db('bob'),path),leaveMatch(stale,'bob')));
+ assert.equal((await get(ref(db('alice'),path))).val().swap,undefined);
 });
