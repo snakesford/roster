@@ -1,4 +1,4 @@
-import {changePlayer, newPlayer, joinMatch, bootPlayer, closeMatch, leaveMatch, profileRoster, validateName, createMatchCode} from './match-model.mjs?v=admin-wins-1';
+import {changePlayer, newPlayer, joinMatch, bootPlayer, closeMatch, leaveMatch, profileRoster, validateName, createMatchCode} from './match-model.mjs?v=team-limit-1';
 const $ = id => document.getElementById(id);
 const message = text => { $('match-status').textContent = text; if (current) $('status').textContent = text; };
 let sdk, db, uid, matchId, current, connected = false, busy = false, unsubscribe;
@@ -245,7 +245,9 @@ function renderMatch() {
       const button = document.createElement('button'); button.type = 'button';
       button.className = `team-choice team-choice-${team}`; button.textContent = label;
       button.setAttribute('aria-pressed', String(player.team === team));
-      button.disabled = !editable;
+      const full = Object.values(current.players || {}).filter(member => member.team === team).length >= 6;
+      button.disabled = !editable || (full && player.team !== team);
+      if (full && player.team !== team) { button.textContent = `${label} (Full)`; button.title = 'This team already has 6 players.'; }
       button.onclick = () => updatePlayer(id, {team});
       teamChoices.append(button);
     }

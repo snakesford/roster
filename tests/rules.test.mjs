@@ -222,3 +222,20 @@ test('hero rosters and wins sync without allowing edits to other players', async
  await assertSucceeds(update(ref(db('alice'),`${path}/players/bob`),{wins:4}));
  await assertSucceeds(remove(ref(db('bob'),`${path}/players/bob/roster`)));
 });
+
+test('six-player team limit rejects direct writes and concurrent seventh members', async () => {
+ for(const team of ['sapphire','amber']) {
+  let state=initial();
+  for(let i=1;i<8;i++)state=joinMatch(state,'p'+i,'Player '+i);
+  const ids=Object.keys(state.players);
+  for(const uid of ids.slice(0,5))state.players[uid].team=team;
+  await env.withSecurityRulesDisabled(async context=>set(ref(context.database(),path),state));
+  const results=await Promise.allSettled(ids.slice(5,7).map(uid=>update(ref(db(uid),`${path}/players/${uid}`),{team})));
+  assert.equal(results.filter(result=>result.status==='fulfilled').length,1);
+  await assertFails(update(ref(db('alice'),`${path}/players/p7`),{team}));
+  await assertSucceeds(update(ref(db('alice'),`${path}/players/alice`),{team:'unassigned'}));
+  await assertSucceeds(update(ref(db('p7'),`${path}/players/p7`),{team}));
+  const final=(await get(ref(db('alice'),path))).val();
+  assert.equal(Object.values(final.players).filter(player=>player.team===team).length,6);
+ }
+});

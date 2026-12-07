@@ -132,3 +132,16 @@ test('only the administrator can change win counts', () => {
  assert.equal(changePlayer(state,'a','a',{wins:1}).players.a.wins,1);
  assert.equal(changePlayer(state,'a','b',{wins:2}).players.b.wins,2);
 });
+
+test('teams cap at six including admin assignments and free space after switching', () => {
+ for (const team of ['sapphire','amber']) {
+  let state={owner:'p0',players:Object.fromEntries(Array.from({length:8},(_,i)=>['p'+i,newPlayer('Player '+i,String(i))]))};
+  for(let i=0;i<6;i++)state=changePlayer(state,'p0','p'+i,{team});
+  assert.throws(()=>changePlayer(state,'p6','p6',{team}),/full/);
+  assert.throws(()=>changePlayer(state,'p0','p6',{team}),/full/);
+  state=changePlayer(state,'p0','p0',{team});
+  state=changePlayer(state,'p0','p0',{team:'unassigned'});
+  state=changePlayer(state,'p6','p6',{team});
+  assert.equal(Object.values(state.players).filter(p=>p.team===team).length,6);
+ }
+});

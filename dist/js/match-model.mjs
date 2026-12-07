@@ -24,6 +24,12 @@ export function changePlayer(match, actor, target, patch) {
   if ('tier' in patch && !['unsorted', 'high', 'mid', 'newer'].includes(patch.tier)) throw new Error('Invalid skill level.');
   if ('wins' in patch && actor !== match.owner) throw new Error('Only the match administrator can change wins.');
   if ('wins' in patch && (!Number.isSafeInteger(patch.wins) || patch.wins < 0)) throw new Error('Invalid win count.');
+  if ('team' in patch) {
+    if (!['unassigned', 'sapphire', 'amber'].includes(patch.team)) throw new Error('Invalid team.');
+    if (patch.team !== 'unassigned' && patch.team !== player.team && Object.values(match.players).filter(member => member.team === patch.team).length >= 6) {
+      throw new Error(`${patch.team === 'sapphire' ? 'Archmother' : 'Hidden King'} is full (6 players).`);
+    }
+  }
   Object.assign(player, patch);
   if ('name' in patch) player.name = validateName(patch.name);
   if ('hero' in patch && patch.hero !== match.players[target].hero) player.ready = false;
