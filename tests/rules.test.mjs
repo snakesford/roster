@@ -202,7 +202,11 @@ test('members may leave and rejoin; host departure transfers ownership and last 
 
 test('hero rosters and wins sync without allowing edits to other players', async () => {
  const roster={'0':{hero:'Haze',priority:2},'1':{hero:'Abrams',priority:1}};
- await assertSucceeds(update(ref(db('bob'),`${path}/players/bob`),{roster,wins:3}));
+ await assertSucceeds(update(ref(db('bob'),`${path}/players/bob`),{roster}));
+ await assertFails(update(ref(db('bob'),`${path}/players/bob`),{wins:3}));
+ await assertSucceeds(update(ref(db('alice'),`${path}/players/bob`),{wins:3}));
+ await assertFails(update(ref(db('bob'),`${path}/players/bob`),{wins:2}));
+ await assertFails(remove(ref(db('bob'),`${path}/players/bob/wins`)));
  const state=(await get(ref(db('alice'),path))).val();
  assert.equal(state.players.bob.roster[0].hero,'Haze');
  assert.equal(state.players.bob.wins,3);

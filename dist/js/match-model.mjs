@@ -22,6 +22,7 @@ export function changePlayer(match, actor, target, patch) {
     if (!['name', 'hero', 'team', 'ready', 'tier', 'roster', 'wins'].includes(field)) throw new Error('Invalid player field.');
   }
   if ('tier' in patch && !['unsorted', 'high', 'mid', 'newer'].includes(patch.tier)) throw new Error('Invalid skill level.');
+  if ('wins' in patch && actor !== match.owner) throw new Error('Only the match administrator can change wins.');
   if ('wins' in patch && (!Number.isSafeInteger(patch.wins) || patch.wins < 0)) throw new Error('Invalid win count.');
   Object.assign(player, patch);
   if ('name' in patch) player.name = validateName(patch.name);

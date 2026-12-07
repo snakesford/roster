@@ -1,4 +1,4 @@
-import {changePlayer, newPlayer, joinMatch, bootPlayer, closeMatch, leaveMatch, profileRoster, validateName, createMatchCode} from './match-model.mjs?v=ritualists-1';
+import {changePlayer, newPlayer, joinMatch, bootPlayer, closeMatch, leaveMatch, profileRoster, validateName, createMatchCode} from './match-model.mjs?v=admin-wins-1';
 const $ = id => document.getElementById(id);
 const message = text => { $('match-status').textContent = text; if (current) $('status').textContent = text; };
 let sdk, db, uid, matchId, current, connected = false, busy = false, unsubscribe;
@@ -196,7 +196,8 @@ function renderMatch() {
     number.setAttribute('aria-label', `Wins for ${player.name}`);
     const up = document.createElement('button'); up.textContent = '↑'; up.setAttribute('aria-label', `Add a win for ${player.name}`);
     const down = document.createElement('button'); down.textContent = '↓'; down.setAttribute('aria-label', `Remove a win for ${player.name}`);
-    up.disabled = !editable || wins === Number.MAX_SAFE_INTEGER; down.disabled = !editable || wins === 0;
+    const canEditWins = connected && !busy && current.owner === uid;
+    up.disabled = !canEditWins || wins === Number.MAX_SAFE_INTEGER; down.disabled = !canEditWins || wins === 0;
     const adjustWins = amount => updateMatch(value => changePlayer(value, uid, id, {wins: Math.max(0, (value.players[id]?.wins || 0) + amount)}));
     up.onclick = () => adjustWins(1); down.onclick = () => adjustWins(-1);
     counter.append(up, number, down); winsSection.append(winsLabel, counter);

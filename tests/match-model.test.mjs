@@ -124,3 +124,11 @@ test('profile heroes load on creation and joining without claiming match heroes'
  assert.throws(()=>changePlayer(joined,'a','b',{wins:-1}),/win count/);
  assert.throws(()=>changePlayer(joined,'a','b',{wins:1.5}),/win count/);
 });
+
+test('only the administrator can change win counts', () => {
+ const state=fixture();
+ assert.throws(()=>changePlayer(state,'b','b',{wins:1}),/administrator/);
+ assert.throws(()=>changePlayer(state,'b','b',{wins:0}),/administrator/);
+ assert.equal(changePlayer(state,'a','a',{wins:1}).players.a.wins,1);
+ assert.equal(changePlayer(state,'a','b',{wins:2}).players.b.wins,2);
+});
