@@ -9,6 +9,9 @@
 #match-status,#match-details{overflow-wrap:anywhere}
 #match-page input[type=checkbox]{width:auto;margin:18px 8px 0 0}
 #match-link{min-width:0;flex:1}
+#match-share{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+#match-share-code{min-width:0;flex:1;font-family:monospace;letter-spacing:1px}
+#match-share .fields button{min-height:44px;padding:10px 16px;white-space:nowrap}
 @media(max-width:500px){.bottom-nav a{padding:10px 6px;gap:4px}.bottom-nav svg{width:15px;height:15px}}
 
 #match-title{overflow-wrap:anywhere}
@@ -103,3 +106,17 @@
 .match-team-empty .match-team-hero{border-style:dashed}
 @media(max-width:1199px){.match-teams{grid-template-columns:1fr}}
 @media(max-width:600px){.match-team h2{font-size:24px}.match-team-players{grid-auto-columns:minmax(88px,1fr);gap:8px}#match-page input,#match-page select{font-size:16px}#match-page button,#match-page select{min-height:44px}}
+
+#match-page .match-intro{align-items:flex-start;gap:24px;flex-wrap:wrap}
+.match-intro-title{flex:1 1 300px;min-width:0}
+#match-page .match-intro #match-share{flex:0 1 460px;min-width:0;width:100%;margin:0;padding:20px}
+@media(max-width:700px){#match-page .match-intro{flex-direction:column} .match-intro-title{flex:auto;width:100%}#match-page .match-intro #match-share{flex:auto}}
+
+.team-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.team-choice-sapphire{--team-color:var(--mint)}
+.team-choice-amber{--team-color:var(--gold)}
+#match-players .team-choice{min-height:48px;padding:12px 8px;border:2px solid var(--team-color);border-radius:5px;background:var(--bg);color:var(--team-color);font-weight:700;white-space:normal}
+#match-players .team-choice:hover:not(:disabled){background:var(--panel);box-shadow:0 0 0 1px var(--team-color)}
+#match-players .team-choice[aria-pressed="true"]{background:var(--team-color);color:var(--bg);box-shadow:none}
+#match-players .team-choice:focus-visible{outline:2px solid var(--team-color);outline-offset:3px}
+#match-players .team-choice:disabled{cursor:not-allowed;opacity:.65}

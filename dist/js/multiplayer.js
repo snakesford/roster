@@ -7,8 +7,10 @@ const hasActiveMatch = () => matchLoading || (!!current?.players?.[uid] && !curr
 let requestedId = new URL(location.href).searchParams.get('match');
 const validId = id => /^[A-Za-z0-9_-]{20,64}$/.test(id || '');
 function enteredMatchId() {
+  const input = ($('match-invite').value || '').trim();
+  if (validId(input)) return input;
   try {
-    const link = new URL(($('match-invite').value || '').trim());
+    const link = new URL(input);
     if (!['https:', 'http:'].includes(link.protocol)) return null;
     const id = link.searchParams.get('match');
     return validId(id) ? id : null;
@@ -17,6 +19,7 @@ function enteredMatchId() {
 $('match-invite').value = validId(requestedId) ? location.href : '';
 $('match-invite').oninput = controls;
 function controls() {
+  $('match-setup').hidden = !!current?.players?.[uid] && !current.closed;
   $('match-create').disabled = !uid || !connected || busy || hasActiveMatch();
   $('lobby-name').disabled = busy || hasActiveMatch();
   $('match-join').disabled = !uid || !connected || busy || !validId(enteredMatchId());
@@ -25,7 +28,7 @@ async function action(work) {
   if (busy) return;
   if (!connected) { message('You are offline. Reconnect before changing your match.'); return; }
   busy = true; controls(); renderMatch();
-  try { await work(); message('Match saved.'); return true; }
+  try { await work(); message(''); return true; }
   catch (error) { message(error.message || 'Unable to save this change.'); }
   finally { busy = false; controls(); renderMatch(); }
 }
@@ -37,6 +40,7 @@ function watch(id) {
   const link = new URL(location.href); link.searchParams.set('match', id); link.hash = 'match';
   history.replaceState(null, '', link); showPage();
   $('match-link').value = link.href;
+  $('match-share-code').value = id;
   $('match-invite').value = link.href;
   $('match-share').hidden = false;
   let profileLoaded = false;
@@ -146,9 +150,7 @@ function renderMatch() {
   renderMatchTeams();
   $('match-title').textContent = current?.name || 'MATCH LOBBY';
   const list = $('match-players'); list.replaceChildren();
-  $('match-details').textContent = current ? `Match ${matchId} · ${current.allowDuplicates ? 'Duplicate heroes allowed' : 'Unique heroes only'}${current.owner === uid ? ' · You are the administrator' : ''}` : '';
   if (current?.closed) {
-    $('match-details').textContent = 'This match has been closed by the host.';
     message('Match closed. Create a new match to play again.');
     return;
   }
@@ -200,17 +202,18 @@ function renderMatch() {
     }
     if (!heroes.children.length) { const empty = document.createElement('li'); empty.className = 'heroes-empty'; empty.textContent = 'No heroes selected'; heroes.append(empty); }
     rosterSection.append(rosterLabel, heroes); fields.append(winsSection, rosterSection); card.append(fields);
-    function select(label, values, value, field) {
-      const wrapper = document.createElement('label'); wrapper.textContent = label;
-      const input = document.createElement('select'); input.disabled = !editable;
-      for (const [key, text] of values) {
-        const option = new Option(text, key);
-        if (field === 'hero' && key && !current.allowDuplicates && current.claims?.[key] && current.claims[key] !== id) option.disabled = true;
-        input.add(option);
-      }
-      input.value = value; input.onchange = () => updatePlayer(id, {[field]: input.value}); wrapper.append(input); card.append(wrapper);
+    const teamChoices = document.createElement('div'); teamChoices.className = 'team-choices';
+    teamChoices.setAttribute('role', 'group');
+    teamChoices.setAttribute('aria-label', `Team for ${player.name}`);
+    for (const [team, label] of [['sapphire', 'Archmother'], ['amber', 'Hidden King']]) {
+      const button = document.createElement('button'); button.type = 'button';
+      button.className = `team-choice team-choice-${team}`; button.textContent = label;
+      button.setAttribute('aria-pressed', String(player.team === team));
+      button.disabled = !editable;
+      button.onclick = () => updatePlayer(id, {team});
+      teamChoices.append(button);
     }
-    select('Team', [['unassigned', 'Unassigned'], ['sapphire', 'Archmother'], ['amber', 'Hidden King']], player.team, 'team');
+    card.append(teamChoices);
     if (current.owner === uid && id !== uid) {
       const boot = document.createElement('button'); boot.type = 'button';
       boot.className = 'boot-player'; boot.textContent = 'Boot';
@@ -256,7 +259,7 @@ $('match-create').onclick = () => action(async () => {
 $('match-join').onclick = () => action(async () => {
   const name = playerName();
   const code = enteredMatchId();
-  if (!validId(code)) throw new Error('Paste a valid match invite link.');
+  if (!validId(code)) throw new Error('Paste a valid invite link or match code.');
   let conflict;
   const result = await sdk.runTransaction(sdk.ref(db, `matches/${code}`), value => {
     try { conflict = undefined; return joinMatch(value, uid, name, window.getAccountProfile?.() || {}); }
@@ -269,6 +272,10 @@ $('match-join').onclick = () => action(async () => {
 $('match-copy').onclick = async () => {
   try { await navigator.clipboard.writeText($('match-link').value); message('Match link copied.'); }
   catch { $('match-link').select(); message('Select and copy the match link.'); }
+};
+$('match-copy-code').onclick = async () => {
+  try { await navigator.clipboard.writeText($('match-share-code').value); message('Match code copied.'); }
+  catch { $('match-share-code').select(); message('Select and copy the match code.'); }
 };
 async function initialize() {
   controls();

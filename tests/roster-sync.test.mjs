@@ -40,6 +40,10 @@ test('multiplayer sync works with the roster script in a separate scope', () => 
   }
   element('#match-invite').value=' https://example.test/?match=ABCDEFGHJKLMNPQRST234#match ';
   assert.equal(vm.runInContext('enteredMatchId()',context),'ABCDEFGHJKLMNPQRST234');
+  element('#match-invite').value=' ABCDEFGHJKLMNPQRST234 ';
+  assert.equal(vm.runInContext('enteredMatchId()',context),'ABCDEFGHJKLMNPQRST234');
+  element('#match-invite').value='https://example.test/';
+  assert.equal(vm.runInContext('enteredMatchId()',context),null);
   element('#match-invite').value='';
   // Rendering before authentication must also work.
   vm.runInContext('renderMatch()',context);

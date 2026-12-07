@@ -14,6 +14,21 @@ function saveAccount(message){
   catch {accountStorageAvailable=false;}
   document.querySelector('#account-status').textContent=accountStorageAvailable?message:'Your profile could not be saved on this device. Changes will last until you close this page.';
 }
+function renderNameSetup(){
+  document.querySelector('#match-name-group').hidden=!!account.name;
+  document.querySelector('#account-name-panel').hidden=!!account.name;
+}
+function setAccountName(input){
+  const name=input.value.trim();
+  if(!name || name.length>60){input.setCustomValidity('Enter a user name (1–60 characters).');input.reportValidity();return;}
+  input.setCustomValidity('');
+  account.name=name;input.value=name;
+  document.querySelector('#match-name').value=name;
+  document.querySelector('#account-name').value=name;
+  saveAccount('User name saved.');
+  renderNameSetup();
+  window.dispatchEvent(new CustomEvent('account:name-changed',{detail:{name}}));
+}
 function renderAccount(){
   document.querySelector('#account-name').value=account.name;
   const list=document.querySelector('#account-heroes');list.replaceChildren();
@@ -31,13 +46,10 @@ function renderAccount(){
 }
 document.querySelector('#account-form').onsubmit=event=>{
   event.preventDefault();
-  const input=document.querySelector('#account-name');const name=input.value.trim();
-  if(!name || name.length>60){input.setCustomValidity('Enter a player name (1–60 characters).');input.reportValidity();return;}
-  account.name=name;input.value=name;
-  document.querySelector('#match-name').value=name;
-  saveAccount('Player name saved.');
-  window.dispatchEvent(new CustomEvent('account:name-changed',{detail:{name}}));
+  setAccountName(document.querySelector('#account-name'));
 };
+document.querySelector('#match-name').onchange=event=>setAccountName(event.target);
+document.querySelector('#match-name').oninput=event=>event.target.setCustomValidity('');
 document.querySelector('#account-name').oninput=event=>event.target.setCustomValidity('');
 document.querySelector('#account-select-heroes').onclick=()=>editHeroes(account,(heroes,priorities)=>{
   account.favoriteHeroes=heroes;account.favoriteHeroPriorities=priorities;
@@ -47,3 +59,5 @@ document.querySelector('#account-select-heroes').onclick=()=>editHeroes(account,
 if(account.name)document.querySelector('#match-name').value=account.name;
 
 window.getAccountProfile=()=>structuredClone(account);
+
+renderNameSetup();
