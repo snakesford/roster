@@ -153,3 +153,13 @@
 #heroes-dialog .dialog-actions{flex-wrap:wrap;gap:12px}
 
 #heroes-dialog #heroes-random{padding:7px 10px;font-size:10px;letter-spacing:.5px;min-height:32px;align-self:center}
+
+#draft-feedback-section{margin-top:32px}
+.draft-feedback-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.draft-feedback-card{min-width:0;padding:20px;background:var(--surface);border:1px solid var(--line);border-top:2px solid var(--mint);border-radius:8px}
+.draft-feedback-amber{border-top-color:var(--gold)}
+.draft-feedback-card h3{margin:0 0 14px;font-family:var(--heading);font-size:24px;font-weight:400;color:var(--mint)}
+.draft-feedback-amber h3{color:var(--gold)}
+.draft-feedback-card ul{margin:0;padding-left:18px;color:var(--text);font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.draft-feedback-card li+li{margin-top:10px}
+@media(max-width:600px){.draft-feedback-grid{grid-template-columns:1fr}}

@@ -33,6 +33,7 @@ test('multiplayer sync works with the roster script in a separate scope', () => 
   vm.runInContext(`(()=>{${readFileSync(new URL('app.js',root),'utf8')}\n})()`,context);
   assert.equal(vm.runInContext('typeof setSharedRoster',context),'undefined');
   const multiplayer=readFileSync(new URL('multiplayer.js',root),'utf8').replace(/^import .*;\n/,'').replace(/initialize\(\);\s*$/,'');
+  vm.runInContext(readFileSync(new URL('draft-feedback.js',root),'utf8'),context);
   vm.runInContext(multiplayer,context);
   for (const value of ['', 'not a link', 'https://example.test/?match=../bad', 'javascript:alert(1)']) {
     element('#match-invite').value=value;
@@ -144,4 +145,35 @@ test('Skill Levels requires membership and redirects after leaving or closing', 
  listeners.get('roster:sync')({detail:null});
  assert.equal(element('[data-page="skills"]').hidden,true);
  assert.equal(element('#match-page').hidden,false);
+});
+
+test('draft feedback analyzes picked ritualists, not player ranks or team sizes', () => {
+ const context=vm.createContext({});
+ vm.runInContext(readFileSync(new URL('../dist/js/draft-feedback.js',import.meta.url),'utf8'),context);
+ const player=(name,hero)=>({name,team:'sapphire',tier:'unsorted',roster:{0:{hero,priority:2}}});
+ const feedback=players=>context.draftFeedback(players,'sapphire').join(' ');
+ assert.match(feedback([]),/Select ritualists/);
+ let players=[player('Alice','Dynamo'),player('Bob','Seven')];
+ assert.match(feedback(players),/Singularity.*Storm Cloud/);
+ const original=feedback(players);
+ players[0].tier='high';
+ players.push({...player('Enemy','Haze'),team:'amber'});
+ assert.equal(feedback(players),original);
+ players[1].roster[0].hero='Paradox';
+ assert.match(feedback(players),/Swap can remove a target from Singularity/);
+ assert.doesNotMatch(feedback(players),/Storm Cloud/);
+ assert.match(feedback([player('A','Vindicta'),player('B','Grey Talon')]),/Composition gap/);
+ const partial=feedback([player('A','Unknown ritualist'),player('B','Vindicta')]);
+ assert.match(partial,/coverage is incomplete/);
+ assert.doesNotMatch(partial,/Composition gap/);
+ const tied=player('Alice','Dynamo');tied.roster[1]={hero:'Haze',priority:2};
+ assert.match(feedback([tied]),/Provisional picks for Alice/);
+ assert.doesNotMatch(feedback([tied]),/Setup → damage/);
+});
+
+test('compatibility kit coverage includes every selectable ritualist', () => {
+ const context=vm.createContext({});
+ vm.runInContext(readFileSync(new URL('../dist/js/heroes.js',import.meta.url),'utf8'),context);
+ vm.runInContext(readFileSync(new URL('../dist/js/draft-feedback.js',import.meta.url),'utf8'),context);
+ assert.equal(vm.runInContext('heroCatalog.filter(hero=>!ritualistKits[hero.name]).length',context),0);
 });

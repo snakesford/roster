@@ -130,6 +130,21 @@ function renderMatchTeams() {
     panel.append(list); container.append(panel);
   }
 }
+function renderDraftFeedback() {
+  const container=$('draft-feedback'); container.replaceChildren();
+  $('draft-feedback-section').hidden=!current || !!current.closed;
+  if(!current || current.closed)return;
+  const players=Object.values(current.players || {});
+  for(const [team,label] of [['sapphire','Archmother'],['amber','Hidden King']]){
+    const panel=document.createElement('section');panel.className=`draft-feedback-card draft-feedback-${team}`;
+    const heading=document.createElement('h3');heading.textContent=label;
+    const list=document.createElement('ul');
+    for(const note of draftFeedback(players,team)){
+      const item=document.createElement('li');item.textContent=note;list.append(item);
+    }
+    panel.append(heading,list);container.append(panel);
+  }
+}
 function renderMatch() {
   controls();
   $('match-lobby').hidden = !current || !!current.closed;
@@ -147,6 +162,7 @@ function renderMatch() {
   } : null}));
   renderMatchCounts();
   renderMatchTeams();
+  renderDraftFeedback();
   $('match-title').textContent = current?.name || 'MATCH LOBBY';
   const list = $('match-players'); list.replaceChildren();
   if (current?.closed) {
